@@ -14,8 +14,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ResearchProgressSyncPayload(ResourceKey<Research> key, ResearchProgress progress)
         implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<ResearchProgressSyncPayload> TYPE =
-            new CustomPacketPayload.Type<>(Researchd.rl("research_complete_progress_sync"));
+    public static final Type<ResearchProgressSyncPayload> TYPE =
+            new Type<>(Researchd.rl("research_complete_progress_sync"));
     public static final StreamCodec<? super RegistryFriendlyByteBuf, ResearchProgressSyncPayload> STREAM_CODEC =
             StreamCodec.composite(
                     ResourceKey.streamCodec(ResearchdRegistries.RESEARCH_KEY),
@@ -25,7 +25,7 @@ public record ResearchProgressSyncPayload(ResourceKey<Research> key, ResearchPro
                     ResearchProgressSyncPayload::new);
 
     @Override
-    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 

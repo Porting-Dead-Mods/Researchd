@@ -18,13 +18,13 @@ import com.portingdeadmods.researchd.client.screens.research.graph.GraphLayoutMa
 import com.portingdeadmods.researchd.client.screens.research.graph.GraphLayoutManager.LayoutResult;
 import com.portingdeadmods.researchd.client.screens.research.graph.GraphStateManager;
 import com.portingdeadmods.researchd.client.screens.research.graph.ResearchNode;
-import com.portingdeadmods.researchd.client.screens.research.graph.lines.ResearchHead;
 import com.portingdeadmods.researchd.client.screens.research.graph.lines.ResearchLine;
 import com.portingdeadmods.researchd.utils.TextUtils;
 import com.portingdeadmods.researchd.utils.researches.ResearchTeamHelperClient;
 import java.awt.*;
-import java.util.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
@@ -42,10 +42,8 @@ public class ResearchGraphWidget extends AbstractWidget {
 
     private @Nullable ResearchGraph graph;
     private final List<ResearchLine> researchLines;
-    private @Nullable LayoutResult layoutResult;
 
     private final ResearchScreen researchScreen;
-    private final float ROOT_NODE_SCALING = 1.75f;
 
     public ResearchGraphWidget(ResearchScreen researchScreen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
@@ -61,7 +59,6 @@ public class ResearchGraphWidget extends AbstractWidget {
 
         this.graph = graph;
         this.researchLines.clear();
-        this.layoutResult = null;
 
         if (graph == null || graph.nodes().isEmpty()) {
             return;
@@ -69,196 +66,20 @@ public class ResearchGraphWidget extends AbstractWidget {
 
         this.researchScreen.getResearchPagesList().setSelectedPage(graph.page());
 
-        boolean layoutRestored = GraphStateManager.getInstance().tryRestoreLastSessionState(graph);
+        // The layout is always computed, it is the same every time for the same graph
+        LayoutResult layout = GraphLayoutManager.applyLayout(graph, 0, 0);
+        this.researchLines.addAll(layout.lines());
 
-        if (!layoutRestored) {
-            this.layoutResult = GraphLayoutManager.applyLayout(graph, 0, 0);
+        // Center the root node in the widget, or put it back where it was dragged to last time
+        ResearchNode root = graph.rootNode();
+        Point lastPosition = GraphStateManager.getInstance().getLastRootPosition(graph);
+        if (lastPosition != null) {
+            translate(lastPosition.x - root.getX(), lastPosition.y - root.getY());
+        } else {
+            int centerX = root.getX() + PANEL_WIDTH / 2;
+            int centerY = root.getY() + PANEL_HEIGHT / 2;
+            translate(this.getWidth() / 2 - centerX + LEFT_MARGIN_WIDTH, this.getHeight() / 2 - centerY);
         }
-
-        for (ResearchNode node : graph.nodes().values()) {
-            node.refreshHeads();
-        }
-
-        // Center the graph in the widget
-        int baseX = this.graph.rootNode().getX();
-        int baseY = this.graph.rootNode().getY();
-        int centerX = baseX + PANEL_WIDTH / 2;
-        int centerY = baseY + PANEL_HEIGHT / 2;
-        translate(this.getWidth() / 2 - centerX + LEFT_MARGIN_WIDTH, this.getHeight() / 2 - centerY);
-
-        calculateLines();
-    }
-
-    // =============================
-    // Channel-based edge routing
-    // =============================
-
-    /**
-     * Builds ResearchLines for every parent - child node connection
-     */
-    private void calculateLines() {
-        this.researchLines.clear();
-        if (this.graph == null || this.graph.nodes().isEmpty()) return;
-
-        if (this.layoutResult == null) {
-            calculateLinesSimple();
-            return;
-        }
-
-        // Track used heads to prevent double-assignment
-        Set<ResearchHead> usedOutputHeads = new HashSet<>();
-        Set<ResearchHead> usedInputHeads = new HashSet<>();
-
-        for (ResearchNode parent : graph.nodes().values()) {
-            for (ResearchNode child : parent.getChildren()) {
-                if (!graph.nodes().containsValue(child)) continue;
-
-                ResearchHead outputHead =
-                        findClosestAvailableHead(parent.getOutputs(), child.getX() + PANEL_WIDTH / 2, usedOutputHeads);
-                ResearchHead inputHead =
-                        findClosestAvailableHead(child.getInputs(), parent.getX() + PANEL_WIDTH / 2, usedInputHeads);
-
-                if (outputHead == null || inputHead == null) continue;
-
-                usedOutputHeads.add(outputHead);
-                usedInputHeads.add(inputHead);
-
-                Point outPt = outputHead.getConnectionPoint();
-                Point inPt = inputHead.getConnectionPoint();
-
-                long key = GraphLayoutManager.edgeKey(parent, child);
-                Map<Integer, Integer> zoneAssignments =
-                        layoutResult.edgeChannelAssignments().get(key);
-
-                ResearchLine line;
-                if (zoneAssignments == null || zoneAssignments.isEmpty()) {
-                    // Straight edge -> just a vertical line (or near-vertical L)
-                    if (outPt.x == inPt.x) {
-                        line = ResearchLine.start(outPt).then(inPt);
-                    } else {
-                        line = ResearchLine.createLConnection(outPt, inPt, true);
-                    }
-                } else {
-                    line = buildChannelRoute(outPt, inPt, parent.getLayer(), child.getLayer(), zoneAssignments);
-                }
-
-                this.researchLines.add(line);
-            }
-        }
-    }
-
-    /**
-     * Builds a route from parent output to child input through routing channels.
-     * For edges spanning a single zone: down → horizontal at channel → down.
-     * For edges spanning multiple zones: chains through intermediate channels.
-     */
-    private ResearchLine buildChannelRoute(
-            Point outPt, Point inPt, int parentLayer, int childLayer, Map<Integer, Integer> zoneAssignments) {
-        ResearchLine line = ResearchLine.start(outPt);
-
-        // Current X tracks where the vertical line is
-        int currentX = outPt.x;
-
-        for (int zone = parentLayer; zone < childLayer; zone++) {
-            Integer channelIndex = zoneAssignments.get(zone);
-
-            if (channelIndex != null) {
-                // This edge has a horizontal segment in this zone
-                int channelY = layoutResult.zoneBaseY()[zone] + channelIndex * CHANNEL_SIZE;
-
-                // Vertical down to channel
-                line.then(currentX, channelY);
-
-                // Determine item X: for the last zone, go to input X; otherwise stay at current path
-                int targetX;
-                if (zone == childLayer - 1) {
-                    targetX = inPt.x;
-                } else {
-                    // For intermediate zones, route toward the child's X
-                    targetX = inPt.x;
-                }
-
-                // Horizontal along channel
-                if (targetX != currentX) {
-                    line.then(targetX, channelY);
-                    currentX = targetX;
-                }
-            }
-            // If no channel assignment for this zone, just pass through vertically
-        }
-
-        // Final vertical segment down to input
-        line.then(inPt);
-
-        return line;
-    }
-
-    /**
-     * Simple fallback routing when layout result is not available (e.g., restored from cache).
-     * Uses basic L-shaped connections.
-     */
-    private void calculateLinesSimple() {
-        Set<ResearchHead> usedOutputHeads = new HashSet<>();
-        Set<ResearchHead> usedInputHeads = new HashSet<>();
-
-        for (ResearchNode parent : graph.nodes().values()) {
-            for (ResearchNode child : parent.getChildren()) {
-                if (!graph.nodes().containsValue(child)) continue;
-
-                ResearchHead outputHead =
-                        findClosestAvailableHead(parent.getOutputs(), child.getX() + PANEL_WIDTH / 2, usedOutputHeads);
-                ResearchHead inputHead =
-                        findClosestAvailableHead(child.getInputs(), parent.getX() + PANEL_WIDTH / 2, usedInputHeads);
-
-                if (outputHead == null || inputHead == null) continue;
-
-                usedOutputHeads.add(outputHead);
-                usedInputHeads.add(inputHead);
-
-                Point outPt = outputHead.getConnectionPoint();
-                Point inPt = inputHead.getConnectionPoint();
-
-                ResearchLine line;
-                if (outPt.x == inPt.x) {
-                    line = ResearchLine.start(outPt).then(inPt);
-                } else {
-                    line = ResearchLine.createLConnection(outPt, inPt, true);
-                }
-
-                this.researchLines.add(line);
-            }
-        }
-    }
-
-    /**
-     * Finds the closest available head to a item X position.
-     */
-    private @Nullable ResearchHead findClosestAvailableHead(
-            Iterable<ResearchHead> heads, int targetX, Set<ResearchHead> usedHeads) {
-        ResearchHead best = null;
-        int bestDist = Integer.MAX_VALUE;
-
-        for (ResearchHead head : heads) {
-            if (usedHeads.contains(head)) continue;
-            int dist = Math.abs(head.getX() - targetX);
-            if (dist < bestDist) {
-                bestDist = dist;
-                best = head;
-            }
-        }
-
-        // If all heads are used, fall back to closest regardless
-        if (best == null) {
-            for (ResearchHead head : heads) {
-                int dist = Math.abs(head.getX() - targetX);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    best = head;
-                }
-            }
-        }
-
-        return best;
     }
 
     // =============================
@@ -420,16 +241,6 @@ public class ResearchGraphWidget extends AbstractWidget {
 
         for (ResearchLine line : this.researchLines) {
             line.translate(dx, dy);
-        }
-
-        // Update zone base Y positions if we have layout result
-        if (this.layoutResult != null) {
-            for (int i = 0; i < this.layoutResult.zoneBaseY().length; i++) {
-                this.layoutResult.zoneBaseY()[i] += dy;
-            }
-            for (int i = 0; i < this.layoutResult.layerY().length; i++) {
-                this.layoutResult.layerY()[i] += dy;
-            }
         }
     }
 

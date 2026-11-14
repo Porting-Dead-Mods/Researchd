@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.portingdeadmods.researchd.Researchd;
 import java.util.OptionalDouble;
-import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 public final class ResearchdRenderTypes {
@@ -16,7 +15,7 @@ public final class ResearchdRenderTypes {
             VertexFormat.Mode.LINES,
             RenderType.CompositeState.builder()
                     .setShaderState(RENDERTYPE_LINES_SHADER)
-                    .setLineState(new RenderStateShard.LineStateShard(OptionalDouble.of(2)))
+                    .setLineState(new LineStateShard(OptionalDouble.of(2)))
                     .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                     .setTransparencyState(NO_TRANSPARENCY)
                     .setOutputState(ITEM_ENTITY_TARGET)

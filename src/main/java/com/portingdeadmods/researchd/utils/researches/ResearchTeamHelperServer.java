@@ -455,12 +455,12 @@ public final class ResearchTeamHelperServer {
                         .append(Component.literal("\n"))
                         .append("     ")
                         .append(ResearchdTranslations.component(ResearchdTranslations.Team.ACCEPT)
-                                .withStyle(style -> style.withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                .withStyle(style -> style.withClickEvent(new ClickEvent(
                                         ClickEvent.Action.RUN_COMMAND,
                                         "/researchd team join " + AllPlayersCache.getName(requester.getUUID())))))
                         .append("     ")
                         .append(ResearchdTranslations.component(ResearchdTranslations.Team.DECLINE)
-                                .withStyle(style -> style.withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                .withStyle(style -> style.withClickEvent(new ClickEvent(
                                         ClickEvent.Action.RUN_COMMAND,
                                         "/researchd team ignore " + AllPlayersCache.getName(requester.getUUID()))))));
             }

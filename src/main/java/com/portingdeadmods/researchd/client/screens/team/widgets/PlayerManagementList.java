@@ -43,7 +43,7 @@ public class PlayerManagementList extends ContainerWidget<PlayerManagementList.E
             int height,
             int itemWidth,
             int itemHeight,
-            Collection<PlayerManagementList.Entry> items,
+            Collection<Entry> items,
             boolean renderScroller,
             AbstractWidget parent) {
         super(width, height, itemWidth, itemHeight, Orientation.VERTICAL, 1, 10, items, renderScroller);
@@ -88,8 +88,7 @@ public class PlayerManagementList extends ContainerWidget<PlayerManagementList.E
     }
 
     @Override
-    public void clickedItem(
-            PlayerManagementList.Entry item, int xIndex, int yIndex, int left, int top, int mouseX, int mouseY) {}
+    public void clickedItem(Entry item, int xIndex, int yIndex, int left, int top, int mouseX, int mouseY) {}
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -119,14 +118,7 @@ public class PlayerManagementList extends ContainerWidget<PlayerManagementList.E
 
     @Override
     public void internalRenderItem(
-            GuiGraphics guiGraphics,
-            PlayerManagementList.Entry item,
-            int xIndex,
-            int index,
-            int left,
-            int top,
-            int mouseX,
-            int mouseY) {
+            GuiGraphics guiGraphics, Entry item, int xIndex, int index, int left, int top, int mouseX, int mouseY) {
         PoseStack poseStack = guiGraphics.pose();
         poseStack.pushPose();
         {
@@ -172,7 +164,7 @@ public class PlayerManagementList extends ContainerWidget<PlayerManagementList.E
                 Comparator.reverseOrder()));
     }
 
-    public void refreshEntries(Collection<PlayerManagementList.Entry> newEntries) {
+    public void refreshEntries(Collection<Entry> newEntries) {
         this.getItems().clear();
         this.getItems().addAll(newEntries);
 

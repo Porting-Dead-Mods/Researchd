@@ -38,7 +38,7 @@ public class ResearchEffectTypeSelectionPopupWidget extends PopupWidget {
 
     private final EditBox searchBar;
     private final Search search;
-    private final ResearchEffectTypeSelectionPopupWidget.SelectionContainerWidget selectionContainerWidget;
+    private final SelectionContainerWidget selectionContainerWidget;
     private final PDLImageButton doneButton;
     private final PopupWidget parentPopupWidget;
     private final EmbeddedEffectCreationWidget originSelectionWidget;
@@ -56,8 +56,7 @@ public class ResearchEffectTypeSelectionPopupWidget extends PopupWidget {
         this.searchBar.setBordered(false);
         this.searchBar.setEditable(true);
         this.searchBar.setResponder(this::onSearchBarValueChanged);
-        this.selectionContainerWidget = this.addRenderableWidget(
-                new ResearchEffectTypeSelectionPopupWidget.SelectionContainerWidget(0, 0, 112, 130, true));
+        this.selectionContainerWidget = this.addRenderableWidget(new SelectionContainerWidget(0, 0, 112, 130, true));
         this.doneButton = this.addRenderableWidget(PDLImageButton.builder(this::onDoneClicked)
                 .size(14, 14)
                 .tooltip(Tooltip.create(Component.literal("Select Research")))

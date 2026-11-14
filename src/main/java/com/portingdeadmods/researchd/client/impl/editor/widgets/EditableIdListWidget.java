@@ -60,8 +60,7 @@ public class EditableIdListWidget extends ContainerWidget<EditableIdListWidget.E
     }
 
     @Override
-    public void clickedItem(
-            EditableIdListWidget.Element item, int xIndex, int yIndex, int left, int top, int mouseX, int mouseY) {
+    public void clickedItem(Element item, int xIndex, int yIndex, int left, int top, int mouseX, int mouseY) {
         if (item instanceof Element.SimpleElement) {
             item.clicked(mouseX, mouseY);
         } else {
@@ -71,14 +70,7 @@ public class EditableIdListWidget extends ContainerWidget<EditableIdListWidget.E
 
     @Override
     protected void internalRenderItem(
-            GuiGraphics guiGraphics,
-            EditableIdListWidget.Element item,
-            int xIndex,
-            int yIndex,
-            int left,
-            int top,
-            int mouseX,
-            int mouseY) {
+            GuiGraphics guiGraphics, Element item, int xIndex, int yIndex, int left, int top, int mouseX, int mouseY) {
         item.render(
                 guiGraphics,
                 left,
@@ -107,8 +99,7 @@ public class EditableIdListWidget extends ContainerWidget<EditableIdListWidget.E
         return super.charTyped(codePoint, modifiers);
     }
 
-    public sealed interface Element
-            permits EditableIdListWidget.Element.SimpleElement, EditableIdListWidget.Element.SelectorElement {
+    public sealed interface Element permits Element.SimpleElement, Element.SelectorElement {
         WidgetSprites SPRITES =
                 new WidgetSprites(Researchd.rl("editor_background"), Researchd.rl("editor_background_highlighted"));
 
@@ -204,7 +195,7 @@ public class EditableIdListWidget extends ContainerWidget<EditableIdListWidget.E
             }
         }
 
-        final class SelectorElement implements EditableIdListWidget.Element {
+        final class SelectorElement implements Element {
             public static final WidgetSprites SPRITES = new WidgetSprites(
                     Researchd.rl("editor_new_id_editbox"), Researchd.rl("editor_new_id_editbox_highlighted"));
             public static final SelectorElement INSTANCE = new SelectorElement();

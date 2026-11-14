@@ -3,22 +3,23 @@ package com.portingdeadmods.researchd.client.screens.research.graph;
 import com.portingdeadmods.researchd.Researchd;
 import com.portingdeadmods.researchd.api.client.ResearchGraph;
 import com.portingdeadmods.researchd.api.research.Research;
-import java.util.HashMap;
-import java.util.Map;
+import java.awt.Point;
 import net.minecraft.resources.ResourceKey;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Simplified state manager that only caches the most recent graph layout
+ * Remembers where the most recent graph was dragged to.
+ *
+ * <p>The layout itself is not stored, it always comes out the same for the same graph. Only the position
+ * of the root node is, which is enough to put the graph back where it was.</p>
  */
 public class GraphStateManager {
     // Singleton instance
     private static final GraphStateManager INSTANCE = new GraphStateManager();
 
-    // Map from researchPack key to node position and scale
-    private final Map<ResourceKey<Research>, NodeState> lastSessionState = new HashMap<>();
-
-    // Root node of last graph (for identification purposes)
-    private ResourceKey<Research> lastGraphRoot = null;
+    // Root node of last graph (for identification purposes) and where it was on screen
+    private @Nullable ResourceKey<Research> lastGraphRoot = null;
+    private @Nullable Point lastRootPosition = null;
 
     private GraphStateManager() {}
 
@@ -35,65 +36,30 @@ public class GraphStateManager {
             return;
         }
 
-        // Clear previous state
-        clearState();
-
-        // Save the root node for identification
         lastGraphRoot = graph.rootNode().getInstance().getResearch();
-
-        // Save position and scale for each node
-        for (ResearchNode node : graph.nodes().values()) {
-            ResourceKey<Research> key = node.getInstance().getResearch();
-            lastSessionState.put(key, new NodeState(node.getX(), node.getY()));
-        }
+        lastRootPosition = new Point(graph.rootNode().getX(), graph.rootNode().getY());
         Researchd.debug("Graph State Cache", "Saved last session state for graph: " + lastGraphRoot);
     }
+
     /**
-     * Try to restore the previous session state if this is the same graph
-     *
-     * @return true if state was restored, false otherwise
+     * @return where the root node of this graph was when the screen was last closed,
+     * or null if a different graph was open back then
      */
-    public boolean tryRestoreLastSessionState(ResearchGraph graph) {
-        if (graph == null
-                || graph.nodes().isEmpty()
-                || graph.rootNode() == null
-                || lastGraphRoot == null
-                || lastSessionState.isEmpty()) {
-            Researchd.debug("Graph State Cache", "No previous session state to restore");
-            return false;
+    public @Nullable Point getLastRootPosition(ResearchGraph graph) {
+        if (graph == null || graph.rootNode() == null || lastGraphRoot == null || lastRootPosition == null) {
+            return null;
         }
-
-        // Check if this is the same graph as last time (by root node)
         if (!graph.rootNode().getInstance().is(lastGraphRoot)) {
-            Researchd.debug("Graph State Cache", "Graph root has changed, not restoring last session state");
-            return false;
+            return null;
         }
-
-        // Restore positions for nodes that exist in both graphs
-        Researchd.debug("Graph State Cache", "Restoring last session");
-        for (ResearchNode node : graph.nodes().values()) {
-            ResourceKey<Research> key = node.getInstance().getResearch();
-            NodeState state = lastSessionState.get(key);
-
-            if (state != null) {
-                node.setXExt(state.x);
-                node.setYExt(state.y);
-            }
-        }
-
-        return true;
+        return new Point(lastRootPosition);
     }
 
     /**
      * Clear cached state
      */
     public void clearState() {
-        lastSessionState.clear();
         lastGraphRoot = null;
+        lastRootPosition = null;
     }
-
-    /**
-     * Simple class to store a node's state
-     */
-    private record NodeState(int x, int y) {}
 }

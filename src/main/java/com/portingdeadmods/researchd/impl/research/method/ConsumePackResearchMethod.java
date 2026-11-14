@@ -105,7 +105,7 @@ public record ConsumePackResearchMethod(List<ResourceKey<ResearchPack>> packs, i
     }
 
     public static final class Serializer implements ResearchMethodSerializer<ConsumePackResearchMethod> {
-        public static final Serializer INSTANCE = new ConsumePackResearchMethod.Serializer();
+        public static final Serializer INSTANCE = new Serializer();
         public static final MapCodec<ConsumePackResearchMethod> CODEC =
                 RecordCodecBuilder.mapCodec(instance -> instance.group(
                                 Codec.list(ResearchPackImpl.RESOURCE_KEY_CODEC)

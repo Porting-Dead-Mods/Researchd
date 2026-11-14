@@ -23,7 +23,7 @@ public abstract class DropDownWidget<P extends LayoutElement> implements GuiEven
     private boolean focused;
     private boolean hovered;
     private Option hoveredOption;
-    private List<DropDownWidget.Option> options;
+    private List<Option> options;
 
     public DropDownWidget() {
         this.visible = false;
@@ -43,7 +43,7 @@ public abstract class DropDownWidget<P extends LayoutElement> implements GuiEven
         return Researchd.rl("dropdown_background");
     }
 
-    protected DropDownWidget.Option addOption(DropDownWidget.Option option) {
+    protected Option addOption(Option option) {
         this.options.add(option);
         return option;
     }

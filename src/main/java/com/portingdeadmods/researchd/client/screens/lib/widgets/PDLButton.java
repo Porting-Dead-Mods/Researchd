@@ -24,7 +24,7 @@ public class PDLButton extends AbstractButton {
             ResourceLocation.withDefaultNamespace("widget/button_disabled"),
             ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
     protected static final Button.CreateNarration DEFAULT_NARRATION = Supplier::get;
-    private final PDLButton.OnPress<PDLButton> onPress;
+    private final OnPress<PDLButton> onPress;
     private final Button.CreateNarration createNarration;
     private final WidgetSprites sprites;
 
@@ -35,7 +35,7 @@ public class PDLButton extends AbstractButton {
             int height,
             WidgetSprites sprites,
             Component message,
-            PDLButton.OnPress<PDLButton> onPress,
+            OnPress<PDLButton> onPress,
             Button.CreateNarration createNarration) {
         super(x, y, width, height, message);
         this.sprites = sprites;
@@ -43,7 +43,7 @@ public class PDLButton extends AbstractButton {
         this.createNarration = createNarration;
     }
 
-    protected PDLButton(PDLButton.Builder<PDLButton> builder) {
+    protected PDLButton(Builder<PDLButton> builder) {
         this(
                 builder.x,
                 builder.y,
@@ -89,7 +89,7 @@ public class PDLButton extends AbstractButton {
     }
 
     public static <B extends AbstractButton> Builder<B> builder(
-            Function<PDLButton.Builder<B>, B> buttonFactory, OnPress<B> onPress) {
+            Function<Builder<B>, B> buttonFactory, OnPress<B> onPress) {
         return new Builder<>(buttonFactory, onPress);
     }
 
@@ -100,7 +100,7 @@ public class PDLButton extends AbstractButton {
     public static class Builder<B extends AbstractButton> {
         public Component message = CommonComponents.EMPTY;
         public final Function<Builder<B>, B> buttonFactory;
-        public final PDLButton.OnPress<B> onPress;
+        public final OnPress<B> onPress;
 
         @Nullable public Tooltip tooltip;
 
@@ -111,48 +111,48 @@ public class PDLButton extends AbstractButton {
         public Button.CreateNarration createNarration = PDLButton.DEFAULT_NARRATION;
         public WidgetSprites sprites = PDLButton.SPRITES;
 
-        private Builder(Function<PDLButton.Builder<B>, B> buttonFactory, PDLButton.OnPress<B> onPress) {
+        private Builder(Function<Builder<B>, B> buttonFactory, OnPress<B> onPress) {
             this.buttonFactory = buttonFactory;
             this.onPress = onPress;
         }
 
-        public PDLButton.Builder<B> pos(int x, int y) {
+        public Builder<B> pos(int x, int y) {
             this.x = x;
             this.y = y;
             return this;
         }
 
-        public PDLButton.Builder<B> width(int width) {
+        public Builder<B> width(int width) {
             this.width = width;
             return this;
         }
 
-        public PDLButton.Builder<B> size(int width, int height) {
+        public Builder<B> size(int width, int height) {
             this.width = width;
             this.height = height;
             return this;
         }
 
-        public PDLButton.Builder<B> bounds(int x, int y, int width, int height) {
+        public Builder<B> bounds(int x, int y, int width, int height) {
             return this.pos(x, y).size(width, height);
         }
 
-        public PDLButton.Builder<B> tooltip(@Nullable Tooltip tooltip) {
+        public Builder<B> tooltip(@Nullable Tooltip tooltip) {
             this.tooltip = tooltip;
             return this;
         }
 
-        public PDLButton.Builder<B> createNarration(Button.CreateNarration createNarration) {
+        public Builder<B> createNarration(Button.CreateNarration createNarration) {
             this.createNarration = createNarration;
             return this;
         }
 
-        public PDLButton.Builder<B> message(Component message) {
+        public Builder<B> message(Component message) {
             this.message = message;
             return this;
         }
 
-        public PDLButton.Builder<B> sprites(WidgetSprites sprites) {
+        public Builder<B> sprites(WidgetSprites sprites) {
             this.sprites = sprites;
             return this;
         }

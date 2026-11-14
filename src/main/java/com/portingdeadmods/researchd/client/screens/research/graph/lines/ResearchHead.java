@@ -2,6 +2,7 @@ package com.portingdeadmods.researchd.client.screens.research.graph.lines;
 
 import com.portingdeadmods.portingdeadlibs.utils.UniqueArray;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreenWidget;
+import com.portingdeadmods.researchd.client.screens.research.graph.LayeredLayout;
 import com.portingdeadmods.researchd.client.screens.research.graph.ResearchNode;
 import java.awt.*;
 import java.util.Collection;
@@ -222,18 +223,9 @@ public class ResearchHead {
         int x = node.getX();
         int y = node.getY();
 
-        // If one, create a centered head
-        if (count == 1) {
-            heads.add(new ResearchHead(x + width / 2, y, true));
-            return heads;
-        }
-
-        // For multiple heads, evenly distribute them
-        int startingX = (count % 2 == 0) ? (x + width / 2 - 2) : (x + width / 2);
-        startingX -= ((count - 1) / 2) * 3; // 3 px spacing between heads
-
+        // The layout relies on the heads being exactly here
         for (int i = 0; i < count; i++) {
-            heads.add(new ResearchHead(startingX + i * 3, y, true));
+            heads.add(new ResearchHead(x + LayeredLayout.headOffset(width, count, i), y, true));
         }
 
         return heads;
@@ -255,18 +247,9 @@ public class ResearchHead {
         int x = node.getX();
         int y = node.getY() + height - 1; // Bottom of the node
 
-        // If one, create a centered head
-        if (count == 1) {
-            heads.add(new ResearchHead(x + width / 2, y, false));
-            return heads;
-        }
-
-        // For multiple heads, evenly distribute them
-        int startingX = (count % 2 == 0) ? (x + width / 2 - 2) : (x + width / 2);
-        startingX -= ((count - 1) / 2) * 3; // 3 px spacing between heads
-
+        // The layout relies on the heads being exactly here
         for (int i = 0; i < count; i++) {
-            heads.add(new ResearchHead(startingX + i * 3, y, false));
+            heads.add(new ResearchHead(x + LayeredLayout.headOffset(width, count, i), y, false));
         }
 
         return heads;

@@ -24,6 +24,10 @@ public class ResearchNode extends AbstractWidget {
 
     private int layer = -1;
 
+    // How many heads the layout gave this node, -1 until it has been laid out
+    private int inputCount = -1;
+    private int outputCount = -1;
+
     private ResearchInstance
             instance; // TODO: Figure out why th there's a desync between Graph and TechList. (then remake this final)
 
@@ -99,8 +103,24 @@ public class ResearchNode extends AbstractWidget {
         return outputs;
     }
 
+    /**
+     * Sets how many connections enter and leave this node. The layout does not draw every relation of a
+     * research (see {@link LayeredLayout}), so this can be less than the number of parents and children.
+     */
+    public void setHeadCounts(int inputCount, int outputCount) {
+        this.inputCount = inputCount;
+        this.outputCount = outputCount;
+        refreshHeads();
+    }
+
     public void refreshHeads() {
-        if (this.graph != null) {
+        if (this.inputCount >= 0 && this.outputCount >= 0) {
+            this.inputs.clear();
+            this.inputs.addAll(ResearchHead.createInputHeads(this, this.inputCount));
+
+            this.outputs.clear();
+            this.outputs.addAll(ResearchHead.createOutputHeads(this, this.outputCount));
+        } else if (this.graph != null) {
             Collection<ResearchNode> nodes = this.graph.nodes().values();
 
             this.inputs.clear();

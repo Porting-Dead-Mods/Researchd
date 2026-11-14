@@ -211,7 +211,7 @@ spotless {
     java {
         target 'src/main/java/**/*.java'
 
-        palantirJavaFormat()
+        palantirJavaFormat('2.84.0')
         removeUnusedImports()
         formatAnnotations()
         trimTrailingWhitespace()

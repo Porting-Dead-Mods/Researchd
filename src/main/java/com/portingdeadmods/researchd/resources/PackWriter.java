@@ -22,7 +22,6 @@ public interface PackWriter {
                     "pack_format": %d
                   }
                 }
-                """
-                .formatted(desc, SharedConstants.getCurrentVersion().getPackVersion(type));
+                """.formatted(desc, SharedConstants.getCurrentVersion().getPackVersion(type));
     }
 }

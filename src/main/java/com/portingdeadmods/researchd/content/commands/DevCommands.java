@@ -91,7 +91,7 @@ public class DevCommands {
                         .withStyle(Style.EMPTY
                                 .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, levels.toString()))
                                 .withHoverEvent(new HoverEvent(
-                                        net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                        HoverEvent.Action.SHOW_TEXT,
                                         Component.literal("Click to copy all dimension IDs")))));
         for (ResourceLocation dimensionId : levels) {
             ctx.getSource()
@@ -101,7 +101,7 @@ public class DevCommands {
                                     .withClickEvent(
                                             new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, dimensionId.toString()))
                                     .withHoverEvent(new HoverEvent(
-                                            net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                            HoverEvent.Action.SHOW_TEXT,
                                             Component.literal("Click to copy dimension ID")))));
         }
         return 1;
@@ -233,8 +233,7 @@ public class DevCommands {
                 .setStyle(Style.EMPTY
                         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, builder.toString()))
                         .withHoverEvent(new HoverEvent(
-                                net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("Click to copy recipes ID"))));
+                                HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy recipes ID"))));
 
         sendMessageFunc.accept(recipeIdsComponent);
     }

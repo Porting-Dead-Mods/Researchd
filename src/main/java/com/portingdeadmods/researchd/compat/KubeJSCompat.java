@@ -31,8 +31,7 @@ public final class KubeJSCompat {
         return kubeJSLoaded;
     }
 
-    public static final String EXAMPLE_CODE =
-            """
+    public static final String EXAMPLE_CODE = """
             ResearchdEvents.registerResearchPacks(event => {
                 event.create('kubejs:example_pack')
                     .colorRGB(255, 51, 51)
@@ -95,10 +94,7 @@ public final class KubeJSCompat {
         }
     }
 
-    public static void fireResearchProgressEvent(
-            ServerPlayer player,
-            ResourceKey<com.portingdeadmods.researchd.api.research.Research> research,
-            double progress) {
+    public static void fireResearchProgressEvent(ServerPlayer player, ResourceKey<Research> research, double progress) {
         if (isKubeJSLoaded()) {
             try {
                 ResearchdKJSEvents.fireResearchProgress(player, research, progress);
