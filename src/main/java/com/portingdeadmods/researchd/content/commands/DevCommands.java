@@ -1,11 +1,8 @@
 package com.portingdeadmods.researchd.content.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.portingdeadmods.portingdeadlibs.utils.UniqueArray;
-import com.portingdeadmods.researchd.api.research.ResearchInteractionType;
-import com.portingdeadmods.researchd.data.ResearchdAttachments;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -44,27 +41,7 @@ public class DevCommands {
                 .then(Commands.literal("dimensions-dump")
                         .then(Commands.literal("current").executes(DevCommands::dumpCurrentDimension))
                         .then(Commands.literal("all").executes(DevCommands::dumpAllDimensions)))
-                .then(Commands.literal("edit-mode")
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                .executes(DevCommands::enableEditMode)))
                 .build();
-    }
-
-    private static int enableEditMode(CommandContext<CommandSourceStack> ctx) {
-        boolean enabled = ctx.getArgument("enabled", boolean.class);
-        ctx.getSource()
-                .getPlayer()
-                .setData(
-                        ResearchdAttachments.RESEARCH_INTERACTION_TYPE,
-                        enabled ? ResearchInteractionType.EDIT : ResearchInteractionType.DEFAULT);
-        ctx.getSource()
-                .sendSuccess(
-                        () -> Component.literal("Set edit mode "
-                                + (enabled
-                                        ? "Enabled\n Open the Research Screen and configure edit mode settings in the bottom right hand corner to get started"
-                                        : "Disabled")),
-                        true);
-        return 1;
     }
 
     private static int dumpCurrentDimension(CommandContext<CommandSourceStack> ctx) {

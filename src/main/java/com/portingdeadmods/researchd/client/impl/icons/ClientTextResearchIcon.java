@@ -65,6 +65,16 @@ public class ClientTextResearchIcon implements ClientResearchIcon<TextResearchIc
     }
 
     @Override
+    public int width() {
+        return this.font.width(this.icon.text());
+    }
+
+    @Override
+    public int height() {
+        return this.font.lineHeight;
+    }
+
+    @Override
     public TextResearchIcon icon() {
         return icon;
     }

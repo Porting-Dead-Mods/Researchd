@@ -60,7 +60,7 @@ public class ResearchNode extends AbstractWidget {
     }
 
     public void setHovered(GuiGraphics guiGraphics, int x, int y, int width, int height, int mouseX, int mouseY) {
-        this.isHovered = guiGraphics.containsPointInScissor(mouseX, mouseY)
+        this.isHovered = ResearchScreenWidget.containsPointInScissor(guiGraphics, mouseX, mouseY)
                 && mouseX >= x
                 && mouseY >= y
                 && mouseX < x + width
@@ -141,6 +141,10 @@ public class ResearchNode extends AbstractWidget {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float v) {
+        // AbstractWidget#render (final) checks the scissor without the pose transform, which breaks when the graph
+        // is zoomed, so the hover state is recomputed with the transform applied
+        setHovered(guiGraphics, getX(), getY(), getWidth(), getHeight(), mouseX, mouseY);
+
         ResearchScreenWidget.renderResearchPanel(guiGraphics, instance, getX(), getY(), mouseX, mouseY);
         // FIXME: Can probably be removed
         refreshHeads();

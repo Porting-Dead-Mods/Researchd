@@ -18,4 +18,8 @@ public final class EMICompat {
     public static void openRecipesByResult(ItemStack result) {
         EmiApi.displayRecipes(EmiStack.of(result));
     }
+
+    public static Collection<ItemStack> getItems() {
+        return EmiApi.getIndexStacks().stream().map(EmiStack::getItemStack).toList();
+    }
 }

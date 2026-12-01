@@ -15,6 +15,7 @@ public class BackgroundEditBox extends EditBox implements EditBoxExtension {
     public BackgroundEditBox(Font font, WidgetSprites sprites, int width, int height, String message) {
         super(font, width, height, CommonComponents.EMPTY);
         this.setMaxLength(128);
+        this.setTextColor(0xFFFFFFFF);
         setValue(message);
         this.sprites = sprites;
     }

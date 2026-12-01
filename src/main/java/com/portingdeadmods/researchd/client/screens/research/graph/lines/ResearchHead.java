@@ -60,8 +60,8 @@ public class ResearchHead {
     }
 
     public void render(GuiGraphics graphics) {
-        if (this.isInput) graphics.vLine(this.x, this.y - 4, this.y, this.getColor());
-        else graphics.vLine(this.x, this.y, this.y + 4, this.getColor());
+        if (this.isInput) LineSegment.vLine(graphics, this.x, this.y - 4, this.y, this.getColor());
+        else LineSegment.vLine(graphics, this.x, this.y, this.y + 4, this.getColor());
     }
 
     /**

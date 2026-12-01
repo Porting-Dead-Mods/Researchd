@@ -43,6 +43,13 @@ public abstract class DropDownWidget<P extends LayoutElement> implements GuiEven
         return Researchd.rl("dropdown_background");
     }
 
+    /**
+     * @return a fixed width for the dropdown, or a value {@code <= 0} to size it to the widest option
+     */
+    protected int getFixedWidth() {
+        return -1;
+    }
+
     protected Option addOption(Option option) {
         this.options.add(option);
         return option;
@@ -70,6 +77,10 @@ public abstract class DropDownWidget<P extends LayoutElement> implements GuiEven
                 width = option.width() + 4;
             }
             height += option.height() + 2;
+        }
+        int fixedWidth = this.getFixedWidth();
+        if (fixedWidth > 0) {
+            width = fixedWidth;
         }
 
         guiGraphics.blitSprite(this.getBackgroundTexture(), x, y, width, height);

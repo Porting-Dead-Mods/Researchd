@@ -49,6 +49,7 @@ public class ItemSelectorWidget extends AbstractWidget {
             int width,
             int height,
             boolean tagSelector,
+            // TODO: Multiple
             boolean selectMultiple) {
         this(parentPopupWidget, x, y, width, height, Ingredient.of(new ItemStack(Items.DIRT)), (self, parent) -> {
             List<ItemSelectorCategory> categories = new ArrayList<>();

@@ -11,8 +11,8 @@ import com.portingdeadmods.researchd.client.screens.RdZIndex;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.popups.selection.ResearchSelectionPopupWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.ContainerWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PopupWidget;
+import com.portingdeadmods.researchd.client.screens.research.AbstractResearchScreen;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreen;
-import com.portingdeadmods.researchd.utils.GuiUtils;
 import com.portingdeadmods.researchd.utils.SpaghettiClient;
 import com.portingdeadmods.researchd.utils.researches.ResearchHelperCommon;
 import java.util.*;
@@ -131,8 +131,7 @@ public class ResearchSelectorListWidget extends ContainerWidget<ResearchSelector
         super.renderTooltips(guiGraphics, mouseX, mouseY, v);
 
         if (this.hoveredItem instanceof Element.SimpleElement(ResourceKey<Research> researchKey, Research research)) {
-            guiGraphics.renderTooltip(
-                    GuiUtils.getFont(), ResearchHelperCommon.getResearchName(researchKey, research), mouseX, mouseY);
+            AbstractResearchScreen.setTooltip(ResearchHelperCommon.getResearchName(researchKey, research));
         }
     }
 

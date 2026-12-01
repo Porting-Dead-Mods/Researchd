@@ -61,7 +61,7 @@ public class RegistryVerifyEditBox extends BackgroundEditBox {
         if (!this.isValid(id)) {
             this.setTextColor(FastColor.ARGB32.color(211, 47, 47));
         } else {
-            this.setTextColor(14737632);
+            this.setTextColor(0xFFFFFFFF);
         }
     }
 

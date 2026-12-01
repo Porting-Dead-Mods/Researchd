@@ -3,12 +3,12 @@ package com.portingdeadmods.researchd.client.screens.editor.widgets.popups.creat
 import com.portingdeadmods.researchd.api.client.RememberingLinearLayout;
 import com.portingdeadmods.researchd.api.client.editor.StandaloneEditorObject;
 import com.portingdeadmods.researchd.client.impl.editor.EditorContextImpl;
+import com.portingdeadmods.researchd.client.screens.editor.EditorTitleBar;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.popups.SelectPackPopupWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLButton;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PopupWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.ScrollableWidget;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreen;
-import com.portingdeadmods.researchd.utils.GuiUtils;
 import com.portingdeadmods.researchd.utils.SpaghettiClient;
 import com.portingdeadmods.researchd.utils.researches.ResearchEditorHelperClient;
 import java.util.Objects;
@@ -153,13 +153,7 @@ public abstract class AbstractStandaloneCreationPopupWidget<O> extends PopupWidg
 
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.drawScrollingString(
-                GuiUtils.getFont(),
-                this.getTitle(),
-                this.getX() + 5,
-                this.getX() + this.getWidth() - 5,
-                this.getY() + 8,
-                -1);
+        EditorTitleBar.render(guiGraphics, this, this.getTitle(), null, mouseX, mouseY, partialTick);
     }
 
     @Override

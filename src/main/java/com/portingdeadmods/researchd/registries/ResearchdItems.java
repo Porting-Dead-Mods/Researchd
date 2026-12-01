@@ -16,8 +16,8 @@ public final class ResearchdItems {
             "research_pack",
             () -> new ResearchPackItem(new Item.Properties()
                     .component(ResearchdDataComponents.RESEARCH_PACK, ResearchPackComponent.EMPTY)));
-    public static final DeferredItem<Item> GREEN_RESEARCH_PACK_ICON =
-            ITEMS.registerSimpleItemNoCreative("green_research_pack_icon");
+    public static final DeferredItem<Item> RED_RESEARCH_PACK_ICON =
+            ITEMS.registerSimpleItemNoCreative("red_research_pack_icon");
     public static final DeferredItem<ResearchLabItem> RESEARCH_LAB = ITEMS.register(
             "research_lab",
             () -> new ResearchLabItem(ResearchdBlocks.RESEARCH_LAB_CONTROLLER.get(), new Item.Properties()));

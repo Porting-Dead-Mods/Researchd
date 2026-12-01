@@ -1,6 +1,6 @@
 package com.portingdeadmods.researchd.client.screens.lib.widgets;
 
-import net.minecraft.client.Minecraft;
+import com.portingdeadmods.researchd.client.screens.research.AbstractResearchScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 
@@ -15,7 +15,7 @@ public class PDLImageButton extends ImageButton {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
         if (this.isHovered() && !this.getMessage().getString().isEmpty()) {
-            guiGraphics.renderTooltip(Minecraft.getInstance().font, this.getMessage(), mouseX, mouseY);
+            AbstractResearchScreen.setTooltipOrRender(guiGraphics, this.getMessage(), mouseX, mouseY);
         }
     }
 

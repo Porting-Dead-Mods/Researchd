@@ -10,7 +10,6 @@ import com.portingdeadmods.researchd.api.client.ResearchGraph;
 import com.portingdeadmods.researchd.api.client.TechList;
 import com.portingdeadmods.researchd.api.research.Research;
 import com.portingdeadmods.researchd.api.research.ResearchInstance;
-import com.portingdeadmods.researchd.api.research.ResearchInteractionType;
 import com.portingdeadmods.researchd.api.research.ResearchManager;
 import com.portingdeadmods.researchd.api.research.ResearchPage;
 import com.portingdeadmods.researchd.client.cache.ResearchGraphCache;
@@ -20,19 +19,22 @@ import com.portingdeadmods.researchd.client.screens.editor.widgets.dropdowns.Gra
 import com.portingdeadmods.researchd.client.screens.editor.widgets.popups.SelectPackPopupWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLImageButton;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PopupWidget;
+import com.portingdeadmods.researchd.client.screens.research.graph.GraphLayoutManager;
 import com.portingdeadmods.researchd.client.screens.research.graph.ResearchNode;
 import com.portingdeadmods.researchd.client.screens.research.widgets.*;
-import com.portingdeadmods.researchd.data.ResearchdAttachments;
+import com.portingdeadmods.researchd.client.screens.research.widgets.popups.SettingsPopupWidget;
 import com.portingdeadmods.researchd.translations.ResearchdTranslations;
 import com.portingdeadmods.researchd.utils.researches.ResearchEditorHelperClient;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 public class ResearchScreen extends AbstractResearchScreen {
@@ -43,11 +45,15 @@ public class ResearchScreen extends AbstractResearchScreen {
     public static final ResourceLocation TOP_BAR = Researchd.rl("textures/gui/research_screen/bars/top.png");
     public static final ResourceLocation BOTTOM_BAR = Researchd.rl("textures/gui/research_screen/bars/bottom.png");
     public static final ResourceLocation RIGHT_BAR = Researchd.rl("textures/gui/research_screen/bars/right.png");
-    public static final ResourceLocation EDIT_BUTTON_CORNER =
-            Researchd.rl("textures/gui/research_screen/edit_button_corner.png");
+    public static final ResourceLocation SETTINGS_BUTTON_CORNER =
+            Researchd.rl("textures/gui/research_screen/settings_button_corner.png");
+    public static final ResourceLocation EDITOR_BUTTON_CORNER =
+            Researchd.rl("textures/gui/research_screen/editor_button_corner.png");
 
     public static final WidgetSprites EDITOR_BUTTON_SPRITES =
             new WidgetSprites(Researchd.rl("editor_open_button"), Researchd.rl("editor_open_button_highlighted"));
+    public static final WidgetSprites SETTINGS_BUTTON_SPRITES = new WidgetSprites(
+            Researchd.rl("corner_settings_button"), Researchd.rl("corner_settings_button_highlighted"));
 
     public static final ResourceLocation RESEARCH_PAGES_LIST_BACKGROUND =
             Researchd.rl("textures/gui/research_screen/research_pages_list.png");
@@ -61,10 +67,15 @@ public class ResearchScreen extends AbstractResearchScreen {
     private SelectedResearchWidget selectedResearchWidget;
     private EditorSideBarWidget editorSideBarWidget;
     private PDLImageButton openEditorButton;
+    private PDLImageButton settingsButton;
+    private @Nullable SettingsPopupWidget settingsPopupWidget;
     private PDLImageButton editResearchButton;
     private ResearchPagesList researchPagesList;
+    // TEMPORARY, for debugging the graph layout
+    private Button layoutDebugButton;
 
     private boolean editorOpen;
+    private boolean editorMode;
     public SelectPackPopupWidget selectPackPopupWidget;
 
     public ResearchScreen() {
@@ -73,6 +84,8 @@ public class ResearchScreen extends AbstractResearchScreen {
 
     @Override
     protected void init() {
+        this.editorMode = Minecraft.getInstance().player.isCreative();
+
         // TECH LIST
         this.techListWidget = new TechListWidget(this, 0, 109, 7);
 
@@ -93,14 +106,27 @@ public class ResearchScreen extends AbstractResearchScreen {
         this.editorSideBarWidget = new EditorSideBarWidget(this.width - 174, 0);
         this.editorSideBarWidget.visible = false;
 
+        // Bottom right corner: just the settings button, or the editor button with the settings button below it
         if (this.editorModeActive()) {
             this.openEditorButton = this.addWidget(PDLImageButton.builder(this::openEditor)
-                    .pos(this.width - 16 - 8, this.height - 16 - 8)
+                    .pos(this.width - 16 - 8 + 1, this.height - 16 - 8 - 16)
                     .size(16, 16)
                     .sprites(EDITOR_BUTTON_SPRITES)
                     .tooltip(Tooltip.create(Component.literal("Editor")))
                     .build());
         }
+        this.settingsButton = this.addWidget(PDLImageButton.builder(this::openSettings)
+                .pos(this.width - 16 - 8 + 1, this.height - 16 - 8 + 1)
+                .size(16, 16)
+                .sprites(SETTINGS_BUTTON_SPRITES)
+                .tooltip(Tooltip.create(Component.literal("Settings")))
+                .build());
+
+        // TEMPORARY, for debugging the graph layout. Added before the graph so it gets clicks first
+        this.layoutDebugButton = this.addWidget(
+                Button.builder(layoutDebugLabel(), button -> this.setSeparateLines(!GraphLayoutManager.separateLines))
+                        .bounds(x + 13 + 4, this.height - 8 - 16 - 4, 96, 16)
+                        .build());
 
         this.initDefaultState();
 
@@ -136,9 +162,12 @@ public class ResearchScreen extends AbstractResearchScreen {
         }
     }
 
+    /**
+     * Editing is available to players in creative. Fixed when the screen is initialized, so the editor widgets
+     * created in {@link #init()} don't go missing if the game mode changes while the screen is open.
+     */
     public boolean editorModeActive() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.player.getData(ResearchdAttachments.RESEARCH_INTERACTION_TYPE) == ResearchInteractionType.EDIT;
+        return this.editorMode;
     }
 
     /**
@@ -154,15 +183,37 @@ public class ResearchScreen extends AbstractResearchScreen {
         }
     }
 
+    /**
+     * Switches the graph between one line head per child and lines sharing a head, then lays the graph out again
+     */
+    public void setSeparateLines(boolean separateLines) {
+        GraphLayoutManager.separateLines = separateLines;
+        this.layoutDebugButton.setMessage(layoutDebugLabel());
+        this.researchGraphWidget.relayout();
+    }
+
+    private static Component layoutDebugLabel() {
+        return Component.literal(GraphLayoutManager.separateLines ? "Lines: 1 head each" : "Lines: shared");
+    }
+
     private void editSelectedResearch(PDLImageButton button) {}
 
-    private void openEditor(PDLImageButton button) {
-        if (!this.editorOpen) {
-            this.selectPackPopupWidget = this.openPopupCentered(new SelectPackPopupWidget(this));
-        } else if (this.selectPackPopupWidget != null) {
-            this.closePopup(this.selectPackPopupWidget);
+    private void openSettings(PDLImageButton button) {
+        if (this.settingsPopupWidget != null && this.isPopupOpen(this.settingsPopupWidget)) {
+            this.closePopup(this.settingsPopupWidget);
+        } else {
+            this.settingsPopupWidget = this.openPopupCentered(new SettingsPopupWidget(this));
         }
-        this.editorOpen = !this.editorOpen;
+    }
+
+    private void openEditor(PDLImageButton button) {
+        if (this.selectPackPopupWidget != null && this.isPopupOpen(this.selectPackPopupWidget)) {
+            // closing the popup sets editorOpen to false through its onClose
+            this.closePopup(this.selectPackPopupWidget);
+        } else {
+            this.selectPackPopupWidget = this.openPopupCentered(new SelectPackPopupWidget(this));
+            this.editorOpen = true;
+        }
     }
 
     public void setEditorOpen(boolean editorOpen) {
@@ -233,18 +284,24 @@ public class ResearchScreen extends AbstractResearchScreen {
             this.researchGraphWidget.renderNodeTooltips(guiGraphics, mouseX, mouseY, partialTick);
         }
 
+        this.layoutDebugButton.render(guiGraphics, mouseX, mouseY, partialTick);
+
         if (this.editorModeActive()) {
-            guiGraphics.blit(EDIT_BUTTON_CORNER, width - 24 - 4, height - 24 - 4, 0, 0, 24, 24, 24, 24);
+            guiGraphics.blit(EDITOR_BUTTON_CORNER, width - 24 - 4, height - 40 - 4 - 1, 0, 0, 24, 40, 24, 40);
             this.openEditorButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        } else {
+            guiGraphics.blit(SETTINGS_BUTTON_CORNER, width - 24 - 4, height - 24 - 4, 0, 0, 24, 24, 24, 24);
         }
+        this.settingsButton.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.editorModeActive()) {
+        if (this.editorModeActive() && !this.isPopupAt(mouseX, mouseY)) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT
                     && this.researchGraphWidget.isHovered()
                     && (this.openEditorButton == null || !this.openEditorButton.isHovered())
+                    && !this.settingsButton.isHovered()
                     && this.isEditorConfigured()) {
                 boolean clickedNode = false;
                 ResearchGraph currentGraph = this.researchGraphWidget.getCurrentGraph();

@@ -49,6 +49,7 @@ public class CreatePackPopupWidget extends PopupWidget {
         this.layout.withContents(contents -> {
             contents.spacing(4);
             this.nameEditBox = contents.addChild(new EditBox(GuiUtils.getFont(), 128, 16, Component.empty()));
+            this.nameEditBox.setTextColor(0xFFFFFFFF);
             this.nameEditBox.setHint(Component.literal("<Pack Name>"));
             this.nameEditBox.setResponder(val -> this.onNameChanged(this.nameEditBox, val));
             this.descEditBox = contents.addChild(new MultiLineEditBox(

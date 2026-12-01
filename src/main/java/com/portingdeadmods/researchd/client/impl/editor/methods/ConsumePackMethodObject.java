@@ -60,7 +60,7 @@ public class ConsumePackMethodObject implements TypedEditorObject<ConsumePackRes
         ResourceKey<ResearchPack> defaultPack = ResearchEditorHelperClient.getDefaultResearchPack();
         ItemStack defaultSelectedPack = defaultPack != null
                 ? ResearchPackImpl.asStack(defaultPack)
-                : ResearchdItems.GREEN_RESEARCH_PACK_ICON.toStack();
+                : ResearchdItems.RED_RESEARCH_PACK_ICON.toStack();
         ItemSelectorWidget packSelector = layout.addWidget(
                 "pack_selector",
                 new ItemSelectorWidget(

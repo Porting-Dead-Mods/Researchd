@@ -45,6 +45,20 @@ public interface ClientResearchIcon<I extends ResearchIcon> {
         this.render(guiGraphics, panelLeft, panelTop, mouseX, mouseY, scale, partialTicks);
     }
 
+    /**
+     * @return The width of the icon when rendered with a scale of 1
+     */
+    default int width() {
+        return 16;
+    }
+
+    /**
+     * @return The height of the icon when rendered with a scale of 1
+     */
+    default int height() {
+        return 16;
+    }
+
     static <I extends ResearchIcon> ClientResearchIcon<I> getClientIcon(ResearchIcon icon) {
         return (ClientResearchIcon<I>)
                 ResearchdClient.RESEARCH_ICONS.get(icon.id()).apply(icon);

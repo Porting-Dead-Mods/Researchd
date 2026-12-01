@@ -30,7 +30,7 @@ public class PackItemSelectorCategory implements ItemSelectorCategory {
 
     @Override
     public ItemStack getIcon() {
-        return ResearchdItems.GREEN_RESEARCH_PACK_ICON.toStack();
+        return ResearchdItems.RED_RESEARCH_PACK_ICON.toStack();
     }
 
     @Override

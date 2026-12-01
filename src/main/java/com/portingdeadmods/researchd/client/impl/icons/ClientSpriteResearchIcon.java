@@ -35,4 +35,14 @@ public record ClientSpriteResearchIcon(SpriteResearchIcon icon) implements Clien
                     guiGraphics, this.icon.sprite(), panelLeft, panelTop, this.icon.width(), this.icon.height());
         }
     }
+
+    @Override
+    public int width() {
+        return this.icon.width();
+    }
+
+    @Override
+    public int height() {
+        return this.icon.height();
+    }
 }

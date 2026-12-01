@@ -52,6 +52,7 @@ public class ResearchSelectionPopupWidget extends PopupWidget {
         this.searchBar =
                 this.addRenderableWidget(new EditBox(Minecraft.getInstance().font, 90, 12, CommonComponents.EMPTY));
         this.searchBar.setBordered(false);
+        this.searchBar.setTextColor(0xFFFFFFFF);
         this.searchBar.setEditable(true);
         this.searchBar.setResponder(this::onSearchBarValueChanged);
         this.selectionContainerWidget =

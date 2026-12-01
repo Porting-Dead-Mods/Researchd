@@ -2,19 +2,18 @@ package com.portingdeadmods.researchd.client.screens.editor.widgets.popups.creat
 
 import com.portingdeadmods.researchd.Researchd;
 import com.portingdeadmods.researchd.ResearchdClient;
-import com.portingdeadmods.researchd.api.client.ClientResearchIcon;
 import com.portingdeadmods.researchd.api.client.RememberingLinearLayout;
 import com.portingdeadmods.researchd.api.client.editor.TypedEditorObject;
 import com.portingdeadmods.researchd.api.research.methods.ResearchMethod;
 import com.portingdeadmods.researchd.api.research.methods.ResearchMethodType;
 import com.portingdeadmods.researchd.client.impl.editor.EditorContextImpl;
+import com.portingdeadmods.researchd.client.screens.editor.EditorTitleBar;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.EmbeddedMethodCreationWidget;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.popups.SelectPackPopupWidget;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.popups.selection.ResearchMethodTypeSelectionPopupWidget;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLButton;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PopupWidget;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreen;
-import com.portingdeadmods.researchd.utils.GuiUtils;
 import com.portingdeadmods.researchd.utils.SpaghettiClient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.layouts.FrameLayout;
@@ -129,11 +128,14 @@ public class ResearchMethodCreationPopupWidget extends PopupWidget {
 
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
-        ClientResearchIcon.getClientIcon(this.clientResearchMethod.type().icon())
-                .render(guiGraphics, this.getX() + 3, this.getY() + 3, mouseX, mouseY, 1, partialTick);
-        Component name = this.clientResearchMethod.type().getName();
-        guiGraphics.drawScrollingString(
-                GuiUtils.getFont(), name, this.getX() + 21, this.getX() + this.getWidth() - 6, this.getY() + 7, -1);
+        EditorTitleBar.render(
+                guiGraphics,
+                this,
+                this.clientResearchMethod.type().getName(),
+                this.clientResearchMethod.type().icon(),
+                mouseX,
+                mouseY,
+                partialTick);
     }
 
     @Override

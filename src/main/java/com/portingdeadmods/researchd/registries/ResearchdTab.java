@@ -29,7 +29,7 @@ public final class ResearchdTab {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
             TABS.register("main", () -> CreativeModeTab.builder()
-                    .icon(ResearchdItems.GREEN_RESEARCH_PACK_ICON::toStack)
+                    .icon(ResearchdItems.RED_RESEARCH_PACK_ICON::toStack)
                     .title(Component.literal(Researchd.MODNAME))
                     .displayItems((params, output) -> {
                         output.accept(ResearchdItems.RESEARCH_LAB.toStack());

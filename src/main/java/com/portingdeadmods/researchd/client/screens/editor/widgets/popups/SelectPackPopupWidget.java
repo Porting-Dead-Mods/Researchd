@@ -5,7 +5,6 @@ import com.portingdeadmods.researchd.api.editmode.EditModeSettings;
 import com.portingdeadmods.researchd.api.editmode.PackLocation;
 import com.portingdeadmods.researchd.client.screens.editor.widgets.SelectPackSearchBarWidget;
 import com.portingdeadmods.researchd.client.screens.lib.layout.WidgetHeaderAndFooterLayout;
-import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLButton;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PopupWidget;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreen;
 import com.portingdeadmods.researchd.utils.GuiUtils;
@@ -21,7 +20,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,10 +31,11 @@ public class SelectPackPopupWidget extends PopupWidget {
             Researchd.rl("editor_button_highlighted"));
     public static final String INTRODUCTION_TEXT =
             "To start creating Researches and Research Packs, you need to first select or create a data- and resource pack where everything will be stored to";
+    private static final Component MISSING_PACKS_TOOLTIP = Component.literal("Both Paths need to be filled in");
 
     private final WidgetHeaderAndFooterLayout layout;
     private final ResearchScreen screen;
-    private PDLButton startEditingButton;
+    private Button startEditingButton;
     private SelectPackSearchBarWidget selectResourcePackWidget;
     private SelectPackSearchBarWidget selectDatapackWidget;
 
@@ -45,7 +44,7 @@ public class SelectPackPopupWidget extends PopupWidget {
     }
 
     public SelectPackPopupWidget(int x, int y, ResearchScreen screen) {
-        super(x, y, 256, 192, false, CommonComponents.EMPTY);
+        super(x, y, 256, 192, true, CommonComponents.EMPTY);
         this.screen = screen;
 
         EditModeSettings settings = ResearchEditorHelperClient.getEditModeSettings();
@@ -64,14 +63,12 @@ public class SelectPackPopupWidget extends PopupWidget {
             contents.spacing(2);
             Font font = GuiUtils.getFont();
             MultiLineTextWidget introductionTextWidget = contents.addChild(new MultiLineTextWidget(
-                    Component.literal(INTRODUCTION_TEXT).withColor(FastColor.ARGB32.color(125, 110, 77)), font));
+                    Component.literal(INTRODUCTION_TEXT).withStyle(ChatFormatting.WHITE), font));
             introductionTextWidget.setMaxWidth(192);
             introductionTextWidget.setMaxRows(5);
             contents.addChild(new SpacerElement(0, 4));
             contents.addChild(
-                    PDLButton.builder(this::onCreateNewProjectPressed)
-                            .message(Component.literal("Create new project"))
-                            .sprites(EDITOR_BUTTON_SPRITES)
+                    Button.builder(Component.literal("Create new project"), this::onCreateNewProjectPressed)
                             .size(128, 16)
                             .build(),
                     LayoutSettings::alignHorizontallyCenter);
@@ -103,13 +100,8 @@ public class SelectPackPopupWidget extends PopupWidget {
         this.layout.withFooter(footer -> {
             footer.defaultCellSetting().paddingBottom(20);
             this.startEditingButton = footer.addChild(
-                    PDLButton.builder(this::onStartEditingPressed)
-                            .message(Component.literal("Start Editing"))
-                            .tooltip(Tooltip.create(
-                                    canStartEditing
-                                            ? CommonComponents.EMPTY
-                                            : Component.literal("Both Paths need to be filled in")))
-                            .sprites(EDITOR_BUTTON_SPRITES)
+                    Button.builder(Component.literal("Start Editing"), this::onStartEditingPressed)
+                            .tooltip(canStartEditing ? null : Tooltip.create(MISSING_PACKS_TOOLTIP))
                             .size(128, 17)
                             .build(),
                     s -> s.alignHorizontallyCenter().alignVerticallyBottom());
@@ -130,11 +122,11 @@ public class SelectPackPopupWidget extends PopupWidget {
         return layout;
     }
 
-    private void onCreateNewProjectPressed(PDLButton button) {
+    private void onCreateNewProjectPressed(Button button) {
         this.screen.openPopupCentered(new CreatePackPopupWidget(this.screen, PackType.SERVER_DATA));
     }
 
-    private void onStartEditingPressed(PDLButton button) {
+    private void onStartEditingPressed(Button button) {
         this.screen.closePopup(this);
         this.screen.setFocused(null);
         this.screen.setEditorOpen(false);
@@ -160,15 +152,21 @@ public class SelectPackPopupWidget extends PopupWidget {
 
         if (this.selectResourcePackWidget.hasPack() && this.selectDatapackWidget.hasPack()) {
             this.startEditingButton.active = true;
-            this.startEditingButton.setTooltip(Tooltip.create(CommonComponents.EMPTY));
+            this.startEditingButton.setTooltip(null);
         } else {
-            this.startEditingButton.setTooltip(Tooltip.create(Component.literal("Both Paths need to be filled in")));
+            this.startEditingButton.setTooltip(Tooltip.create(MISSING_PACKS_TOOLTIP));
         }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         return false;
+    }
+
+    @Override
+    public void afterMouseClicked(double mouseX, double mouseY, int button) {
+        this.selectDatapackWidget.closeDropDownIfNotToggled(mouseX, mouseY);
+        this.selectResourcePackWidget.closeDropDownIfNotToggled(mouseX, mouseY);
     }
 
     @Override

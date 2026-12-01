@@ -1,0 +1,13 @@
+{
+  "icon": [
+    "researchd:textures/item/research_pack_red.png"
+  ],
+  "sort_index": 100,
+  "click": [
+    "custom:researchd:open_research_screen"
+  ],
+  "required_mods": [
+    "ftblibrary",
+    "researchd"
+  ]
+}

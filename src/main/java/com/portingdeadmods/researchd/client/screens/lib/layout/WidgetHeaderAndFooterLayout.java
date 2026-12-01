@@ -19,6 +19,8 @@ public class WidgetHeaderAndFooterLayout implements Layout {
     private final int contentsHeight;
     private final int footerHeight;
     private final List<AbstractWidget> children;
+    /** Where the contents sit in their area when they are shorter than it: 0 is the top, 1 the bottom */
+    private float contentsAlignY = 0.25f;
 
     public WidgetHeaderAndFooterLayout(int width, int headerHeight, int contentsHeight, int footerHeight) {
         this.children = new ArrayList<>();
@@ -41,6 +43,10 @@ public class WidgetHeaderAndFooterLayout implements Layout {
         layoutConsumer.accept(this.header);
         this.updateChildren();
         return this.header;
+    }
+
+    public void setContentsAlignY(float contentsAlignY) {
+        this.contentsAlignY = contentsAlignY;
     }
 
     public LinearLayout withContents(Consumer<LinearLayout> layoutConsumer) {
@@ -84,7 +90,7 @@ public class WidgetHeaderAndFooterLayout implements Layout {
                 this.contents.getWidth(),
                 this.contentsHeight,
                 0.5f,
-                0.25f);
+                this.contentsAlignY);
         FrameLayout.alignInRectangle(
                 this.footer,
                 this.footer.getX(),

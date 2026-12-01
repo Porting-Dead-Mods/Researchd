@@ -13,3 +13,5 @@
 
 - Zoom
 - Editor improvements
+
+- Replace UniqueArray with better containers depending on situation

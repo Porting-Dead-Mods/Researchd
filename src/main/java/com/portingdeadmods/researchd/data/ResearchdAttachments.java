@@ -1,7 +1,6 @@
 package com.portingdeadmods.researchd.data;
 
 import com.portingdeadmods.researchd.Researchd;
-import com.portingdeadmods.researchd.api.research.ResearchInteractionType;
 import com.portingdeadmods.researchd.impl.editor.EditModeSettingsImpl;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -22,13 +21,6 @@ public final class ResearchdAttachments {
                             () -> UUID.fromString("00000000-0000-0000-0000-000000000000"))
                     .serialize(UUIDUtil.CODEC)
                     .build());
-
-    public static final Supplier<AttachmentType<ResearchInteractionType>> RESEARCH_INTERACTION_TYPE =
-            ATTACHMENTS.register(
-                    "research_interaction_type", () -> AttachmentType.builder(() -> ResearchInteractionType.DEFAULT)
-                            .serialize(ResearchInteractionType.CODEC)
-                            .sync(ResearchInteractionType.STREAM_CODEC)
-                            .build());
 
     public static final Supplier<AttachmentType<EditModeSettingsImpl>> EDIT_MODE_SETTINGS =
             ATTACHMENTS.register("edit_mode_settings", () -> AttachmentType.builder(() -> EditModeSettingsImpl.EMPTY)

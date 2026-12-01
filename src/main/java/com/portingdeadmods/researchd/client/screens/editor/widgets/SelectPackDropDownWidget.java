@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.storage.LevelResource;
@@ -57,6 +58,11 @@ public class SelectPackDropDownWidget extends DropDownWidget<SelectPackSearchBar
             Researchd.LOGGER.error("Encountered error trying to collect available packs", e);
         }
         return List.of();
+    }
+
+    @Override
+    protected int getFixedWidth() {
+        return this.packSearchBarWidget.getDropDownWidth();
     }
 
     @Override
@@ -111,7 +117,8 @@ public class SelectPackDropDownWidget extends DropDownWidget<SelectPackSearchBar
                         FastColor.ARGB32.color(120, 120, 120));
             }
 
-            guiGraphics.drawString(this.font(), this.display, x, y, -1);
+            guiGraphics.drawScrollingString(
+                    this.font(), Component.literal(this.display), x, x + context.maxWidth() - 2, y, -1);
         }
     }
 }

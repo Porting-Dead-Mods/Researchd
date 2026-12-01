@@ -1,6 +1,7 @@
 package com.portingdeadmods.researchd.api;
 
 import com.portingdeadmods.portingdeadlibs.utils.PlayerUtils;
+import com.portingdeadmods.researchd.api.client.ClientResearchdApi;
 import com.portingdeadmods.researchd.api.research.Research;
 import com.portingdeadmods.researchd.api.research.ResearchManager;
 import com.portingdeadmods.researchd.api.research.effects.ResearchEffectData;
@@ -8,7 +9,6 @@ import com.portingdeadmods.researchd.api.research.effects.ResearchEffectManager;
 import com.portingdeadmods.researchd.api.research.serializers.ResearchEffectDataType;
 import com.portingdeadmods.researchd.api.team.ResearchTeam;
 import com.portingdeadmods.researchd.api.team.ResearchTeamManager;
-import com.portingdeadmods.researchd.client.ClientResearchdApi;
 import com.portingdeadmods.researchd.client.cache.ResearchTeamCache;
 import com.portingdeadmods.researchd.data.ResearchdAttachments;
 import com.portingdeadmods.researchd.data.saved.TeamResearchEffectSavedData;

@@ -47,6 +47,8 @@ public final class EnUsLangProvider extends LanguageProvider {
 
         addResearchEffectName(ResearchEffectTypes.COMMAND, "Execute Command");
 
+        add("sidebar_button.researchd.research", "Open Research Screen");
+
         addRegistryObject(
                 ResearchdRegistries.VALUE_EFFECT,
                 ResearchdValueEffects.RESEARCH_LAB_PRODUCTIVITY.get(),

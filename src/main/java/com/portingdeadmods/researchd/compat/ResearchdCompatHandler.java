@@ -16,6 +16,10 @@ public final class ResearchdCompatHandler {
         return ModList.get().isLoaded("ftbteams");
     }
 
+    public static boolean isFTBLibraryLoaded() {
+        return ModList.get().isLoaded("ftblibrary");
+    }
+
     public static boolean isFTBTeamsEnabled() {
         return isFTBTeamsLoaded() && ResearchdConfig.Server.useFTBTeams;
     }

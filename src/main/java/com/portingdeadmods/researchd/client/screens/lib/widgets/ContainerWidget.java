@@ -21,6 +21,7 @@ public abstract class ContainerWidget<E> extends AbstractWidget {
     private Collection<E> items;
     private final boolean renderScroller;
     protected int scrollOffset;
+    protected boolean scrollerDragging;
     protected @Nullable E hoveredItem;
     protected int hoveredXIndex;
     protected int hoveredYIndex;
@@ -128,15 +129,17 @@ public abstract class ContainerWidget<E> extends AbstractWidget {
         return Math.min(this.cols * this.getItemWidth(), this.getWidth());
     }
 
+    protected boolean canScroll() {
+        if (this.orientation == Orientation.VERTICAL) {
+            return this.getContentHeight() > this.getHeight();
+        } else {
+            return this.getContentWidth() > this.getWidth();
+        }
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        boolean canScroll;
-        if (this.orientation == Orientation.VERTICAL) {
-            canScroll = this.getContentHeight() > this.getHeight();
-        } else {
-            canScroll = this.getContentWidth() > this.getWidth();
-        }
-        if (canScroll) {
+        if (this.canScroll()) {
             double rawScrollOffset = Math.max(this.scrollOffset - scrollY * 7, 0);
             int maxScrollOffset = this.getMaxScrollDistance() + 1;
             if (rawScrollOffset > maxScrollOffset) {
@@ -154,36 +157,60 @@ public abstract class ContainerWidget<E> extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.isHovered() && !this.isScrollbarHovered((int) mouseX, (int) mouseY)) {
+        this.scrollerDragging = false;
+        if (this.renderScroller && button == 0 && this.isScrollbarHovered((int) mouseX, (int) mouseY)) {
+            if (this.canScroll()) {
+                this.scrollerDragging = true;
+                this.scrollToMouse(mouseX, mouseY);
+            }
+            return true;
+        }
+        if (this.isHovered() && this.hoveredItem != null) {
             int left = this.getLeft() + (this.hoveredXIndex * this.getItemWidth());
             int top = this.getTop() + (this.hoveredYIndex * this.getItemHeight());
-            if (this.hoveredItem != null) {
-                this.clickedItem(
-                        this.hoveredItem, this.hoveredXIndex, this.hoveredYIndex, left, top, (int) mouseX, (int)
-                                mouseY);
-                return super.mouseClicked(mouseX, mouseY, button);
-            }
-        } else if (this.isHovered() && this.isScrollbarHovered((int) mouseX, (int) mouseY) && this.renderScroller) {
-            int scrollableDistance = this.getMaxScrollDistance();
-            int minPos = (this.orientation == Orientation.HORIZONTAL ? this.getX() : this.getY()) + 7;
-            int maxPos = (this.orientation == Orientation.HORIZONTAL
-                            ? this.getX() + this.getWidth()
-                            : this.getY() + this.getHeight())
-                    - 7;
-
-            double scrolledPercentage = ((Math.clamp(mouseY, minPos, maxPos) - minPos)) / (double) (maxPos - minPos);
-
-            this.scrollOffset = (int) (scrollableDistance * scrolledPercentage);
-            return true;
+            this.clickedItem(
+                    this.hoveredItem, this.hoveredXIndex, this.hoveredYIndex, left, top, (int) mouseX, (int) mouseY);
+            return super.mouseClicked(mouseX, mouseY, button);
         }
         return false;
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        if (this.isScrollbarHovered((int) mouseX, (int) mouseY)) {
-            this.mouseClicked(mouseX, mouseY, 0);
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (this.scrollerDragging && button == 0) {
+            this.scrollToMouse(mouseX, mouseY);
+            return true;
         }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (this.scrollerDragging && button == 0) {
+            this.scrollerDragging = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    public boolean isScrollerDragging() {
+        return this.scrollerDragging;
+    }
+
+    /**
+     * Moves the scroll offset so the scroller's center follows the mouse along the scroll axis
+     */
+    protected void scrollToMouse(double mouseX, double mouseY) {
+        boolean vertical = this.orientation == Orientation.VERTICAL;
+        int scrollerLength = vertical ? this.orientation.spriteHeight : this.orientation.spriteWidth;
+        int trackStart = vertical ? this.getTop() : this.getLeft();
+        int trackLength = (vertical ? this.getHeight() : this.getWidth()) - scrollerLength;
+        if (trackLength <= 0) {
+            return;
+        }
+        double mousePos = vertical ? mouseY : mouseX;
+        double percentage = Math.clamp((mousePos - trackStart - scrollerLength / 2d) / trackLength, 0d, 1d);
+        this.scrollOffset = (int) Math.round(Math.max(this.getMaxScrollDistance(), 0) * percentage);
     }
 
     public void setItems(Collection<E> items) {

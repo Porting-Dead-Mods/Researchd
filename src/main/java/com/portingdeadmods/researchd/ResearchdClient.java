@@ -31,6 +31,7 @@ import com.portingdeadmods.researchd.client.renderers.ResearchLabBER;
 import com.portingdeadmods.researchd.client.screens.lab.ResearchLabScreen;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.WidgetConstructor;
 import com.portingdeadmods.researchd.compat.ResearchdCompatHandler;
+import com.portingdeadmods.researchd.compat.ftblibrary.FTBLibraryCompat;
 import com.portingdeadmods.researchd.compat.immersiveengineering.UnlockIEMultiblockEffect;
 import com.portingdeadmods.researchd.compat.immersiveengineering.client.UnlockIEMultiblockEffectWidget;
 import com.portingdeadmods.researchd.data.ResearchdDataComponents;
@@ -163,6 +164,11 @@ public final class ResearchdClient {
                     RenderType.solid()); // Should fiddle with render types till it works ngl
 
             // COMPAT //
+
+            // FTB Library sidebar button
+            if (ResearchdCompatHandler.isFTBLibraryLoaded()) {
+                FTBLibraryCompat.init();
+            }
 
             // Immersive Engineering
             if (ResearchdCompatHandler.isIELoaded())

@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
+import org.joml.Vector3f;
 
 public abstract class ResearchScreenWidget extends AbstractWidget {
     public static final int PANEL_WIDTH = 20;
@@ -126,11 +127,20 @@ public abstract class ResearchScreenWidget extends AbstractWidget {
 
     public static boolean isPanelHovered(
             @Nullable GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, float scale) {
-        return (guiGraphics == null || guiGraphics.containsPointInScissor(mouseX, mouseY))
+        return (guiGraphics == null || containsPointInScissor(guiGraphics, mouseX, mouseY))
                 && mouseX >= x
                 && mouseY >= y
                 && mouseX < x + PANEL_WIDTH * scale
                 && mouseY < y + PANEL_HEIGHT * scale;
+    }
+
+    /**
+     * Like {@link GuiGraphics#containsPointInScissor(int, int)}, but for a point in the current pose's space.
+     * The scissor is always in screen space, so this matters when rendering scaled, e.g. a zoomed graph.
+     */
+    public static boolean containsPointInScissor(GuiGraphics guiGraphics, int x, int y) {
+        Vector3f screenPos = guiGraphics.pose().last().pose().transformPosition(x, y, 0, new Vector3f());
+        return guiGraphics.containsPointInScissor((int) Math.floor(screenPos.x), (int) Math.floor(screenPos.y));
     }
 
     public static boolean isPanelHovered(int x, int y, int mouseX, int mouseY, float scale) {

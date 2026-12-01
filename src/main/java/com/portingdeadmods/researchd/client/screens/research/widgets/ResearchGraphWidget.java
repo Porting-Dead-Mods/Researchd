@@ -35,15 +35,27 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public class ResearchGraphWidget extends AbstractWidget {
     public static final int LEFT_MARGIN_WIDTH = 174 + 13;
+    public static final float MIN_ZOOM = 0.25f;
+    public static final float MAX_ZOOM = 2f;
+    /** Factor the zoom changes by per mouse wheel notch */
+    public static final float ZOOM_STEP = 1.1f;
 
     private @Nullable ResearchGraph graph;
     private final List<ResearchLine> researchLines;
 
     private final ResearchScreen researchScreen;
+
+    // Panning is done in whole pixels of unscaled graph space, the sub-pixel rest is carried over to the next pan
+    private double panRemainderX;
+    private double panRemainderY;
+
+    // TEMPORARY, for debugging: the line mode the current graph was laid out with
+    private boolean layoutSeparateLines;
 
     public ResearchGraphWidget(ResearchScreen researchScreen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
@@ -55,7 +67,11 @@ public class ResearchGraphWidget extends AbstractWidget {
      * Set the graph to be displayed, applying layout if needed and calculating connection lines
      */
     public void setGraph(@Nullable ResearchGraph graph) {
-        if (this.graph == graph) return;
+        if (this.graph == graph) {
+            // Graphs are cached, this one may have been laid out in the other debug line mode since
+            if (this.layoutSeparateLines != GraphLayoutManager.separateLines) relayout();
+            return;
+        }
 
         this.graph = graph;
         this.researchLines.clear();
@@ -69,6 +85,7 @@ public class ResearchGraphWidget extends AbstractWidget {
         // The layout is always computed, it is the same every time for the same graph
         LayoutResult layout = GraphLayoutManager.applyLayout(graph, 0, 0);
         this.researchLines.addAll(layout.lines());
+        this.layoutSeparateLines = GraphLayoutManager.separateLines;
 
         // Center the root node in the widget, or put it back where it was dragged to last time
         ResearchNode root = graph.rootNode();
@@ -76,10 +93,29 @@ public class ResearchGraphWidget extends AbstractWidget {
         if (lastPosition != null) {
             translate(lastPosition.x - root.getX(), lastPosition.y - root.getY());
         } else {
+            float zoom = getZoom();
             int centerX = root.getX() + PANEL_WIDTH / 2;
             int centerY = root.getY() + PANEL_HEIGHT / 2;
-            translate(this.getWidth() / 2 - centerX + LEFT_MARGIN_WIDTH, this.getHeight() / 2 - centerY);
+            translate(
+                    (int) ((this.getWidth() / 2 + LEFT_MARGIN_WIDTH) / zoom) - centerX,
+                    (int) ((this.getHeight() / 2) / zoom) - centerY);
         }
+    }
+
+    /**
+     * TEMPORARY, for debugging: lays the current graph out again, keeping the root node where it is on screen.
+     */
+    public void relayout() {
+        if (this.graph == null || this.graph.nodes().isEmpty()) return;
+
+        ResearchNode root = this.graph.rootNode();
+        int rootX = root.getX(), rootY = root.getY();
+
+        this.researchLines.clear();
+        LayoutResult layout = GraphLayoutManager.applyLayout(this.graph, 0, 0);
+        this.researchLines.addAll(layout.lines());
+        this.layoutSeparateLines = GraphLayoutManager.separateLines;
+        translate(rootX - root.getX(), rootY - root.getY());
     }
 
     // =============================
@@ -149,8 +185,19 @@ public class ResearchGraphWidget extends AbstractWidget {
 
         int w = 174 + 13;
 
+        // Nodes and lines live in unscaled graph space, screen = graph * zoom
+        float zoom = getZoom();
+        int graphMouseX = (int) Math.floor(mouseX / zoom);
+        int graphMouseY = (int) Math.floor(mouseY / zoom);
+
+        // The scissor is in screen space, so it has to be set up before scaling
         guiGraphics.enableScissor(w, 8, guiGraphics.guiWidth() - 8, guiGraphics.guiHeight() - 8);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(zoom, zoom, 1);
         {
+            mouseX = graphMouseX;
+            mouseY = graphMouseY;
+
             for (ResearchLine line : this.researchLines) {
                 line.render(guiGraphics);
             }
@@ -187,6 +234,7 @@ public class ResearchGraphWidget extends AbstractWidget {
                 }
             }
         }
+        guiGraphics.pose().popPose();
         guiGraphics.disableScissor();
 
         PoseStack poseStack = guiGraphics.pose();
@@ -244,6 +292,25 @@ public class ResearchGraphWidget extends AbstractWidget {
         }
     }
 
+    private static float getZoom() {
+        return GraphStateManager.getInstance().getZoom();
+    }
+
+    /**
+     * Moves the graph by a fractional amount of unscaled graph space pixels
+     */
+    private void pan(double dx, double dy) {
+        this.panRemainderX += dx;
+        this.panRemainderY += dy;
+        int ix = (int) this.panRemainderX;
+        int iy = (int) this.panRemainderY;
+        this.panRemainderX -= ix;
+        this.panRemainderY -= iy;
+        if (ix != 0 || iy != 0) {
+            translate(ix, iy);
+        }
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.graph == null || this.graph.nodes() == null) {
@@ -271,12 +338,31 @@ public class ResearchGraphWidget extends AbstractWidget {
         /*Spaghetti.tryGetResearchScreen().popupWidgets.keySet().stream().noneMatch(AbstractWidget::isHovered) && */ super
                 .mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
             if (this.isHovered()) {
-                translate((int) dragX, (int) dragY);
+                float zoom = getZoom();
+                pan(dragX / zoom, dragY / zoom);
             }
             return true;
         }
 
         return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.graph == null || this.graph.nodes() == null || !this.isMouseOver(mouseX, mouseY) || scrollY == 0) {
+            return false;
+        }
+
+        float oldZoom = getZoom();
+        float newZoom = Mth.clamp(oldZoom * (float) Math.pow(ZOOM_STEP, scrollY), MIN_ZOOM, MAX_ZOOM);
+        // Snap to 1 when passing it, so the unscaled (pixel perfect) view is always reachable
+        if ((oldZoom < 1 && newZoom > 1) || (oldZoom > 1 && newZoom < 1)) newZoom = 1;
+        if (newZoom == oldZoom) return true;
+
+        GraphStateManager.getInstance().setZoom(newZoom);
+        // Keep the point under the cursor where it is: mouse / oldZoom must equal mouse / newZoom after panning
+        pan(mouseX / newZoom - mouseX / oldZoom, mouseY / newZoom - mouseY / oldZoom);
+        return true;
     }
 
     public void onClose() {

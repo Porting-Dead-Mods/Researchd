@@ -6,6 +6,7 @@ import com.portingdeadmods.researchd.api.editmode.PackLocation;
 import com.portingdeadmods.researchd.client.screens.RdZIndex;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLButton;
 import com.portingdeadmods.researchd.client.screens.lib.widgets.PDLImageButton;
+import com.portingdeadmods.researchd.client.screens.research.AbstractResearchScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -93,11 +94,8 @@ public class SelectPackSearchBarWidget extends AbstractWidget {
         if (!(this.createPackButton.isHovered() || this.selectPackDirectoryButton.isHovered())
                 && this.selectedPack != null
                 && this.isHovered()) {
-            guiGraphics.renderTooltip(
-                    Minecraft.getInstance().font,
-                    Component.literal(this.selectedPack.rootPath().toString()),
-                    mouseX,
-                    mouseY);
+            AbstractResearchScreen.setTooltip(
+                    Component.literal(this.selectedPack.rootPath().toString()));
         }
 
         PoseStack poseStack = guiGraphics.pose();
@@ -138,6 +136,22 @@ public class SelectPackSearchBarWidget extends AbstractWidget {
 
         this.selectPackDirectoryButton.setY(y + 1);
         this.createPackButton.setY(y + 1);
+    }
+
+    /**
+     * Width of the bar without the select/create buttons on its right
+     */
+    public int getDropDownWidth() {
+        return this.createPackButton.getX() - this.getX();
+    }
+
+    /**
+     * Closes the dropdown, unless the click was on the button that toggles it
+     */
+    public void closeDropDownIfNotToggled(double mouseX, double mouseY) {
+        if (!this.selectPackDirectoryButton.isMouseOver(mouseX, mouseY)) {
+            this.dropDownWidget.setVisible(false);
+        }
     }
 
     public boolean hasPack() {

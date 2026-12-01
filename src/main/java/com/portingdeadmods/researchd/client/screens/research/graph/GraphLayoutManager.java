@@ -35,6 +35,12 @@ public class GraphLayoutManager {
     public static final int CHANNEL_SIZE = 3; // 1px line + 2px gap per channel
     public static final int MIN_VERTICAL_GAP = HEAD_GAP * 2 + 2; // minimum gap when 0 channels
 
+    /**
+     * TEMPORARY, for debugging: when set, every connection gets a line and a pair of heads of its own instead
+     * of all connections of a node sharing one line. Toggled by a button on the research screen.
+     */
+    public static boolean separateLines = false;
+
     private static final LayeredLayout.Config CONFIG = new LayeredLayout.Config(
             NODE_WIDTH,
             NODE_HEIGHT,
@@ -87,7 +93,7 @@ public class GraphLayoutManager {
         }
 
         LayeredLayout.Result result =
-                LayeredLayout.compute(CONFIG, nodes.size(), edges.toArray(new int[0][]), padX, padY);
+                LayeredLayout.compute(CONFIG, !separateLines, nodes.size(), edges.toArray(new int[0][]), padX, padY);
 
         for (int i = 0; i < nodes.size(); i++) {
             ResearchNode node = nodes.get(i);

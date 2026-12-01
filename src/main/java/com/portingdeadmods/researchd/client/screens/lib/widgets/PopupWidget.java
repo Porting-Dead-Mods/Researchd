@@ -128,6 +128,21 @@ public abstract class PopupWidget extends AbstractContainerWidget implements Lay
 
     protected void onOpen() {}
 
+    /**
+     * Called after every mouse click while this popup is open, whether or not a widget handled it
+     */
+    public void afterMouseClicked(double mouseX, double mouseY, int button) {}
+
+    /**
+     * Called when a click lands on this popup itself and none of its widgets handled it, for things the popup draws
+     * directly like tabs
+     *
+     * @return whether the click was handled
+     */
+    public boolean popupClicked(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
     protected void onClose() {}
 
     protected void onMoved() {}

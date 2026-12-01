@@ -20,6 +20,8 @@ public class GraphStateManager {
     // Root node of last graph (for identification purposes) and where it was on screen
     private @Nullable ResourceKey<Research> lastGraphRoot = null;
     private @Nullable Point lastRootPosition = null;
+    // Zoom of the graph view, shared by all graphs. Root positions are stored unscaled, so they stay valid
+    private float zoom = 1f;
 
     private GraphStateManager() {}
 
@@ -53,6 +55,14 @@ public class GraphStateManager {
             return null;
         }
         return new Point(lastRootPosition);
+    }
+
+    public float getZoom() {
+        return zoom;
+    }
+
+    public void setZoom(float zoom) {
+        this.zoom = zoom;
     }
 
     /**

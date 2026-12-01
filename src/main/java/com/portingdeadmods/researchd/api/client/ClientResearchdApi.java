@@ -1,4 +1,4 @@
-package com.portingdeadmods.researchd.client;
+package com.portingdeadmods.researchd.api.client;
 
 import com.portingdeadmods.researchd.api.research.Research;
 import com.portingdeadmods.researchd.client.screens.research.ResearchScreen;
@@ -6,7 +6,7 @@ import com.portingdeadmods.researchd.client.screens.team.ResearchTeamScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 
-public class ClientResearchdApi {
+public final class ClientResearchdApi {
     public static void openResearchScreen() {
         Minecraft.getInstance().setScreen(new ResearchScreen());
     }

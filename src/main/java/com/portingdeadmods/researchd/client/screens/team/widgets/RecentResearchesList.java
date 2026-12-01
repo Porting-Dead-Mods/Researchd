@@ -29,7 +29,10 @@ public class RecentResearchesList extends ContainerWidget<ResearchInstance> {
 
     @Override
     public boolean isScrollbarHovered(int mouseX, int mouseY) {
-        return mouseX > this.getX() + this.getItemWidth() + 3 && mouseX < this.getX() + this.getWidth() + 3;
+        return mouseX > this.getX() + this.getItemWidth() + 3
+                && mouseX < this.getX() + this.getWidth() + 3
+                && mouseY >= this.getY()
+                && mouseY < this.getY() + this.getHeight();
     }
 
     @Override

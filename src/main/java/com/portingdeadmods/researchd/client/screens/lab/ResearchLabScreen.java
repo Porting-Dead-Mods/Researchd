@@ -42,39 +42,16 @@ public class ResearchLabScreen extends PDLAbstractContainerScreen<ResearchLabMen
     public static final int PROGRESS_BAR_WIDTH = 105;
     public static final int SLOT_WIDTH = 18;
     public static final int SLOT_HEIGHT = 20;
-    public static final int SCROLLER_X = 160;
-    public static final int SCROLLER_Y = 69;
+    public static final int SCROLLER_X = 8;
+    public static final int SCROLLER_Y = 41;
     public static final int SCROLLER_WIDTH = 7;
     public static final int SCROLLER_HEIGHT = 4;
-    public static final int SCROLLER_TRACK_LENGTH = 154;
+    // The groove in the background is 160px wide (x 8 to 167), minus the scroller's width
+    public static final int SCROLLER_TRACK_LENGTH = 160 - SCROLLER_WIDTH;
     public static final int ENERGY_BAR_X_OFFSET = 4;
     public static final int ENERGY_BAR_Y_OFFSET = 18;
 
-    private final AbstractScroller scroller =
-            new AbstractScroller(
-                    this,
-                    SCROLLER_X,
-                    SCROLLER_Y,
-                    SCROLLER_WIDTH,
-                    SCROLLER_HEIGHT,
-                    SCROLLER_TRACK_LENGTH,
-                    AbstractScroller.Mode.HORIZONTAL,
-                    Researchd.rl("scroller_small_horizontal")) {
-                @Override
-                public int getContentLength() {
-                    return SLOT_WIDTH * ResearchHelperClient.getResearchPacks().size();
-                }
-
-                @Override
-                public int getVisibleContentLength() {
-                    return 164;
-                }
-
-                @Override
-                public void onScroll() {
-                    updateSlotPositions();
-                }
-            };
+    private AbstractScroller scroller;
 
     public ResearchLabScreen(ResearchLabMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -84,8 +61,6 @@ public class ResearchLabScreen extends PDLAbstractContainerScreen<ResearchLabMen
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = this.imageHeight - 93;
-
-        this.addRenderableWidget(this.scroller);
     }
 
     @Override
@@ -99,6 +74,38 @@ public class ResearchLabScreen extends PDLAbstractContainerScreen<ResearchLabMen
                     this.menu.getBlockEntity(),
                     true));
         }
+
+        this.scroller =
+                new AbstractScroller(
+                        this,
+                        this.leftPos + SCROLLER_X,
+                        this.topPos + SCROLLER_Y,
+                        SCROLLER_WIDTH,
+                        SCROLLER_HEIGHT,
+                        SCROLLER_TRACK_LENGTH,
+                        AbstractScroller.Mode.HORIZONTAL,
+                        Researchd.rl("scroller_small_horizontal")) {
+                    @Override
+                    public int getContentLength() {
+                        return SLOT_WIDTH
+                                * ResearchHelperClient.getResearchPacks().size();
+                    }
+
+                    @Override
+                    public int getVisibleContentLength() {
+                        // Matches the width of the scissor the pack slots are drawn in
+                        return SLOT_WIDTH * 9;
+                    }
+
+                    @Override
+                    public void onScroll() {
+                        updateSlotPositions();
+                    }
+                };
+
+        this.addRenderableWidget(this.scroller);
+        // The new scroller starts at the beginning, so the slots must too, e.g. after the window was resized
+        this.updateSlotPositions();
     }
 
     @Override

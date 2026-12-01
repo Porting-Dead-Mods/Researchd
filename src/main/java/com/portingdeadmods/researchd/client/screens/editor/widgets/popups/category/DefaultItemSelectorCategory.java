@@ -1,8 +1,7 @@
 package com.portingdeadmods.researchd.client.screens.editor.widgets.popups.category;
 
 import com.google.common.base.Suppliers;
-import com.portingdeadmods.researchd.compat.JEICompat;
-import com.portingdeadmods.researchd.compat.ResearchdCompatHandler;
+import com.portingdeadmods.researchd.compat.RecipeViewerHelper;
 import com.portingdeadmods.researchd.utils.researches.ResearchEditorHelperClient;
 import java.util.Collection;
 import java.util.function.BooleanSupplier;
@@ -13,11 +12,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public enum DefaultItemSelectorCategory implements ItemSelectorCategory {
-    JEI(
-            ResearchdCompatHandler::isJeiLoaded,
-            JEICompat::getItems,
+    RECIPE_VIEWER(
+            RecipeViewerHelper::isAnyLoaded,
+            RecipeViewerHelper::getAllItems,
             Items.APPLE::getDefaultInstance,
-            () -> Component.literal("Jei")),
+            () -> RecipeViewerHelper.isAnyLoaded()
+                    ? Component.literal(RecipeViewerHelper.getLoadedName())
+                    : Component.empty()),
     ALL(
             () -> true,
             () -> BuiltInRegistries.ITEM.stream().map(ItemStack::new).toList(),
@@ -66,8 +67,8 @@ public enum DefaultItemSelectorCategory implements ItemSelectorCategory {
     }
 
     public static DefaultItemSelectorCategory getDefault() {
-        return DefaultItemSelectorCategory.JEI.exists()
-                ? DefaultItemSelectorCategory.JEI
+        return DefaultItemSelectorCategory.RECIPE_VIEWER.exists()
+                ? DefaultItemSelectorCategory.RECIPE_VIEWER
                 : DefaultItemSelectorCategory.ALL;
     }
 }
